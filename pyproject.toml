@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "CyberVision Gen: conditional WGAN-GP synthesis of minority network-intrusion flows (CIC-IDS2017), 8x8 matrix encoding, tabular evaluation."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "numpy>=1.26,<3",
     "pandas>=2.2",

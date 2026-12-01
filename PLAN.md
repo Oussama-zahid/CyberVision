@@ -18,7 +18,8 @@ Légende : `[ ]` à faire · `[x]` fait · `[~]` en cours.
 - [x] Commit `chore: project scaffolding`
 
 ## Phase 2 — Données (aucune génération avant la fin)
-- [ ] 2.1 `data/download` : instructions + script (source, licence, version choisie — ADR-001)
+- [ ] 2.0 Kaggle (ADR-010) : notebook `notebooks/kaggle_prepare_data.ipynb` (clone du dépôt, `pip install -e . --no-deps`, chemins d'entrée/sortie en arguments), `results/environment.json`
+- [ ] 2.1 `data/download` : instructions + choix du dataset Kaggle avec colonne `Timestamp` (source, licence, version — ADR-001)
 - [ ] 2.2 `data/clean` : NaN/inf, colonnes constantes, **doublons exacts avant partition**, suppression IP/Flow ID/ports
 - [ ] 2.3 Harmonisation des étiquettes ; exclusion/regroupement des classes rares, chiffré (ADR-002)
 - [ ] 2.4 `data/feature_selection` : ≤ 64 variables (variance, redondance |ρ|>0.98, pertinence) + `feature_meta.yaml` (type, bornes, groupes min/mean/max, totaux)
@@ -78,4 +79,5 @@ Légende : `[ ]` à faire · `[x]` fait · `[~]` en cours.
 | ADR-006 | Gestion des dépendances | `uv` (installé via pip) avec `uv.lock` ; repli `pip install -e .[dev]`. |
 | ADR-008 | Poste Windows | Smart App Control bloque `sklearn.ensemble` : imports paresseux + `importorskip`, suite complète en CI Linux/Docker/Kaggle. |
 | ADR-009 | WGAN-GP | λ=10, n_critic=5, Adam(1e-4, (0, 0.9)), pas de BatchNorm. |
+| ADR-010 | Environnement | Kaggle = exécution de référence (données, entraînement, évaluation) ; local = code, tests rapides, API/web. |
 | ADR-007 | Ratios synthétique/réel | +100 % et +300 % de l'effectif réduit de chaque classe rare (2 ratios). |

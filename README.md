@@ -143,7 +143,7 @@ Ces formules seront finalisées en phase 3.
 
 ## 13. Installation
 
-Prérequis : Python 3.11, [uv](https://docs.astral.sh/uv/), et Node 20+ pour le frontend.
+Prérequis : Python 3.11 à 3.13, [uv](https://docs.astral.sh/uv/), et Node 20+ pour le frontend.
 
 ```bash
 pip install uv                      # si uv n'est pas installé
@@ -153,7 +153,9 @@ uv run pre-commit install
 
 > **Windows avec Smart App Control :** certains modules natifs de scikit-learn peuvent être bloqués par la politique de sécurité Windows ([ADR-008](docs/decisions.md)). Les tests concernés sont alors ignorés localement. La suite complète tourne en CI Linux, dans Docker ou sur Kaggle.
 
-**Données :** `TODO — phase 2` (instructions de téléchargement).
+**Exécution de référence sur Kaggle** ([ADR-010](docs/decisions.md)) : le pipeline de données, l'entraînement et l'évaluation complète tournent sur Kaggle. Le poste local sert au développement, aux tests rapides et à l'application web. Les notebooks Kaggle sont dans `notebooks/` (`TODO — phases 2 et 3`).
+
+**Données :** `TODO — phase 2` (dataset Kaggle à attacher au notebook).
 
 ## 14. Reproduire les résultats pas à pas
 

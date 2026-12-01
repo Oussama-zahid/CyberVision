@@ -38,6 +38,10 @@ Venv : `.venv/Scripts/python`. Lancer mypy via `python -m mypy` (l'exe est bloqu
 **Smart App Control** bloque `sklearn/ensemble/.../splitting.pyd` (toutes versions) → `sklearn.ensemble` et `imblearn`
 ne s'importent pas localement (ADR-008). Les importer paresseusement dans les fonctions, `pytest.importorskip` dans les
 tests ; la CI Linux fait foi. Ne jamais tenter de contourner la politique.
+**Kaggle = environnement d'exécution de référence (ADR-010)** : données, entraînement, évaluation complète.
+Local = code + tests rapides + API/web. Sur Kaggle : `pip install -e . --no-deps` (garder torch/sklearn de l'image),
+chemins via arguments/variables d'environnement (jamais `/kaggle/...` en dur), versions tracées dans
+`results/environment.json`. Les splits/résultats produits sur Kaggle sont rapatriés et commités.
 
 ## Commandes utiles (`uv run python tasks.py <tâche>` ≡ `make <tâche>`)
 ```

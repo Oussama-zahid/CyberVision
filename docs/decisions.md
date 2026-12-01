@@ -49,3 +49,14 @@ Les ADR marquées « à confirmer en phase 2 » seront complétées avec les eff
 ## ADR-009 — Hyperparamètres WGAN-GP
 **Statut :** Acceptée.
 **Décision.** λ = 10, n_critic = 5, Adam(lr = 1e-4, β = (0.0, 0.9)), aucune BatchNorm dans le critique. Ce sont les valeurs de Gulrajani et al. (2017). La pénalité de gradient est calculée par échantillon, et la BatchNorm couplerait les échantillons d'un lot. Le nombre d'itérations est choisi une fois sur validation, puis figé pour A, B et C.
+
+## ADR-010 — Kaggle comme environnement d'exécution de référence
+**Statut :** Acceptée (2026-12-01), choix de l'équipe.
+**Contexte.** Le poste Windows local ne peut pas charger `sklearn.ensemble` ni `imbalanced-learn` (ADR-008). Le WSL2 et la désactivation de Smart App Control ont été écartés. Kaggle fournit un GPU gratuit (environ 30 h par semaine et par compte) et une image Linux où ces bibliothèques sont préinstallées.
+**Décision.**
+- **Poste local (Windows) :** écriture du code, tests unitaires rapides, lint, API et frontend. Les tests dépendant de `sklearn.ensemble` ou d'`imblearn` sont ignorés (`importorskip`).
+- **Kaggle :** exécution de référence du pipeline de données, de l'entraînement A/B/C, de l'évaluation complète (Random Forest, SMOTE) et de la suite de tests complète.
+- **Installation sur Kaggle :** `pip install -e . --no-deps`, puis installation des seules dépendances manquantes. Le torch CUDA et le scikit-learn de l'image sont conservés. Les versions réellement utilisées sont journalisées dans `results/environment.json` à chaque exécution.
+- **Chemins :** les dossiers d'entrée (`/kaggle/input/...`) et de sortie (`/kaggle/working/...`) sont passés en arguments ou en variables d'environnement, jamais codés en dur.
+- **Artefacts :** les résultats, checkpoints et partitions produits sur Kaggle sont rapatriés dans le dépôt (`data/splits/`, `results/`). Les checkpoints lourds sont publiés comme dataset Kaggle privé.
+**Conséquences.** `requires-python` est élargi à `>=3.11,<3.14` pour suivre l'image Kaggle. Les versions exactes peuvent différer entre le poste local (`uv.lock`) et Kaggle : c'est déclaré comme limite et tracé dans `environment.json`. La CI GitHub (Linux) reste le contrôle automatique de la suite de tests.
