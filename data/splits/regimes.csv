@@ -1,0 +1,45 @@
+label,regime,n_train_full,n_kept
+BENIGN,reduced_1pct,1127711,1127711
+BENIGN,reduced_5pct,1127711,1127711
+BENIGN,reduced_10pct,1127711,1127711
+BENIGN,full,1127711,1127711
+Bot,reduced_1pct,849,20
+Bot,reduced_5pct,849,43
+Bot,reduced_10pct,849,85
+Bot,full,849,849
+DDoS,reduced_1pct,75676,75676
+DDoS,reduced_5pct,75676,75676
+DDoS,reduced_10pct,75676,75676
+DDoS,full,75676,75676
+DoS GoldenEye,reduced_1pct,6161,62
+DoS GoldenEye,reduced_5pct,6161,309
+DoS GoldenEye,reduced_10pct,6161,617
+DoS GoldenEye,full,6161,6161
+DoS Hulk,reduced_1pct,103850,103850
+DoS Hulk,reduced_5pct,103850,103850
+DoS Hulk,reduced_10pct,103850,103850
+DoS Hulk,full,103850,103850
+DoS Slowhttptest,reduced_1pct,3133,32
+DoS Slowhttptest,reduced_5pct,3133,157
+DoS Slowhttptest,reduced_10pct,3133,314
+DoS Slowhttptest,full,3133,3133
+DoS slowloris,reduced_1pct,3186,32
+DoS slowloris,reduced_5pct,3186,160
+DoS slowloris,reduced_10pct,3186,319
+DoS slowloris,full,3186,3186
+FTP-Patator,reduced_1pct,3541,36
+FTP-Patator,reduced_5pct,3541,178
+FTP-Patator,reduced_10pct,3541,355
+FTP-Patator,full,3541,3541
+PortScan,reduced_1pct,672,20
+PortScan,reduced_5pct,672,34
+PortScan,reduced_10pct,672,68
+PortScan,full,672,672
+SSH-Patator,reduced_1pct,1922,20
+SSH-Patator,reduced_5pct,1922,97
+SSH-Patator,reduced_10pct,1922,193
+SSH-Patator,full,1922,1922
+WebAttack,reduced_1pct,1238,20
+WebAttack,reduced_5pct,1238,62
+WebAttack,reduced_10pct,1238,124
+WebAttack,full,1238,1238

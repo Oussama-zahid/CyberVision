@@ -6,21 +6,21 @@ Les ADR marquées « à confirmer en phase 2 » seront complétées avec les eff
 ---
 
 ## ADR-001 — Version de CIC-IDS2017
-**Statut :** Acceptée (2026-12-01), à confirmer en phase 2 selon la disponibilité du téléchargement.
-**Contexte.** Le CSV « MachineLearningCVE » d'origine ne contient pas la colonne `Timestamp`, indispensable à la partition temporelle. Des erreurs d'étiquetage et des artefacts de CICFlowMeter ont été documentés (Engelen et al., 2021).
-**Décision.** Utiliser la version corrigée d'Engelen, Rimmer et Joosen (2021), qui conserve les horodatages. Repli : `GeneratedLabelledFlows` du CIC, qui contient aussi le `Timestamp`.
-**Conséquences.** Les noms de colonnes diffèrent légèrement entre versions. Ils sont donc normalisés en *snake_case* dès le chargement, et `configs/constraints.yaml` utilise ces noms canoniques. Les identifiants (Flow ID, IP, ports) et le `Timestamp` sont retirés des variables : le `Timestamp` ne sert qu'à ordonner la partition.
+**Statut :** Acceptée, révisée le 2026-12-01.
+**Contexte.** Le CSV « MachineLearningCVE » ne contient pas la colonne `Timestamp`, indispensable à la partition temporelle. La version corrigée d'Engelen et al. (2021) n'était pas disponible pour l'équipe.
+**Décision.** Utiliser les CSV **GeneratedLabelledFlows / TrafficLabelling** du CIC : 8 fichiers, 85 colonnes, avec `Timestamp`. La copie privée sur Kaggle est `oussamazahid8/trafficlabelling`. Les noms de colonnes sont normalisés en *snake_case*.
+**Conséquences.** Les erreurs d'étiquetage signalées par Engelen et al. ne sont pas corrigées. C'est déclaré comme limite. Les défauts du format sont traités dans les ADR-011 et ADR-012. Les SHA-256 des 8 fichiers bruts figurent dans `data/splits/manifest.json`.
 
 ## ADR-002 — Classes trop rares
-**Statut :** Acceptée, effectifs à confirmer en phase 2.
-**Contexte.** Heartbleed, Infiltration et Web Attack – SQL Injection ne comptent que quelques dizaines de flux. Une partition 70/30 puis un régime à 1 % y laisseraient 0 à 1 exemple.
-**Décision.** Exclure ces trois classes. Regrouper Web Attack – Brute Force et Web Attack – XSS en `WebAttack`, deux attaques HTTP applicatives sur la même cible le même jour.
-**Conséquences.** Le nombre de classes passe de 15 à 12 : 11 attaques plus BENIGN, sous réserve des effectifs. Le regroupement est déclaré comme limite.
+**Statut :** Acceptée, effectifs mesurés dans `results/cleaning_report.csv`.
+**Décision.** Exclure Heartbleed (11 flux), Infiltration (36) et Web Attack – SQL Injection (21). Regrouper Web Attack – Brute Force (1 507) et Web Attack – XSS (652) en `WebAttack`, deux attaques HTTP applicatives contre la même cible le même jour.
+**Conséquences.** Il reste **11 classes** : BENIGN et 10 attaques. Le regroupement est déclaré comme limite.
 
-## ADR-003 — Classes minoritaires du régime réduit
-**Statut :** Acceptée, liste figée en phase 2.
-**Décision.** Une classe est minoritaire si son effectif dans le train est inférieur à 1 % du train total après nettoyage, sauf liste explicite dans `configs/data.yaml`. Les régimes conservent 1 %, 5 % ou 10 % du train de ces classes, avec un plancher de `min_rows_per_class` lignes et une graine fixée. Les autres classes ne sont pas réduites.
-**Conséquences.** Le générateur et le classifieur « réel seul » reçoivent exactement les mêmes indices (règle d'équité, vérifiée par test).
+## ADR-003 — Classes minoritaires et régimes réduits
+**Statut :** Acceptée.
+**Décision.** Une classe est minoritaire si son effectif dans le train est inférieur à 1 % du train total, après nettoyage. Huit classes sont concernées : Bot, DoS GoldenEye, DoS Slowhttptest, DoS slowloris, FTP-Patator, PortScan, SSH-Patator et WebAttack. Pour chacune, une permutation aléatoire est tirée avec une graine fixée. Le régime *f* garde les `max(20, ⌈f·n⌉)` premières lignes. Les régimes sont donc **emboîtés** : 1 % ⊂ 5 % ⊂ 10 % ⊂ train complet. BENIGN, DDoS et DoS Hulk ne sont jamais réduits.
+**Validation et test ne sont pas réduits.** La fiche ne réduit que le train. La validation sert uniquement à la sélection : seuils, λ, itérations. Elle est utilisée à l'identique par toutes les conditions (réel seul, SMOTE, A/B/C) et ne sert jamais à l'ajustement. Elle n'apporte donc d'avantage à aucune condition.
+**Conséquences.** Le générateur et le classifieur obtiennent leurs lignes par le même point d'accès, `cybervision.data.store.load_partition`, ce qui est vérifié par test. Les statistiques non supervisées (sélection des variables, validation des contraintes) sont calculées sur le plus petit régime, `reduced_1pct`, que tous les autres contiennent.
 
 ## ADR-004 — Normalisation
 **Statut :** Acceptée.
@@ -60,3 +60,33 @@ Les ADR marquées « à confirmer en phase 2 » seront complétées avec les eff
 - **Chemins :** les dossiers d'entrée (`/kaggle/input/...`) et de sortie (`/kaggle/working/...`) sont passés en arguments ou en variables d'environnement, jamais codés en dur.
 - **Artefacts :** les résultats, checkpoints et partitions produits sur Kaggle sont rapatriés dans le dépôt (`data/splits/`, `results/`). Les checkpoints lourds sont publiés comme dataset Kaggle privé.
 **Conséquences.** `requires-python` est élargi à `>=3.11,<3.14` pour suivre l'image Kaggle. Les versions exactes peuvent différer entre le poste local (`uv.lock`) et Kaggle : c'est déclaré comme limite et tracé dans `environment.json`. La CI GitHub (Linux) reste le contrôle automatique de la suite de tests.
+
+## ADR-011 — Nettoyage : artefacts et doublons
+**Statut :** Acceptée (2026-12-01). Effectifs dans `results/cleaning_report.csv`.
+**Décision, dans l'ordre :**
+1. Supprimer les lignes entièrement vides (288 602 dans le fichier WebAttacks).
+2. Supprimer les lignes avec NaN ou ±inf (2 867 lignes, surtout dans les débits `flow_bytes_s` et `flow_packets_s`).
+3. Supprimer les lignes avec une valeur **négative impossible** dans une variable de `non_negative` (2 920 lignes) : durée, temps inter-arrivées, longueur d'en-tête. Ce sont des artefacts de CICFlowMeter. `init_win_bytes_*` vaut −1 quand le champ est absent et n'est pas concerné.
+4. Supprimer les **doublons exacts**, définis comme des vecteurs de variables identiques une fois les identifiants retirés. C'est l'objet appris par les modèles, et des doublons en train et en test seraient une fuite. On garde la première occurrence dans le temps : 512 202 lignes supprimées.
+5. Supprimer **toutes** les occurrences des vecteurs vus sous plusieurs étiquettes (politique `drop_all`, 82 453 lignes). Ces vecteurs sont indiscernables et ne peuvent pas être appris.
+
+**Conséquence majeure.** PortScan passe de 158 930 flux bruts à 1 850 flux uniques. 76 265 de ses flux sont identiques à des flux BENIGN : ce sont de très courtes sondes SYN. 80 689 autres sont des doublons exacts. C'est une caractéristique documentée de CIC-IDS2017, qu'il faut signaler dans le rapport. La politique alternative `keep_first` est disponible dans `configs/data.yaml` pour une analyse de sensibilité.
+**Vérification.** 2 230 233 lignes restent, avec 0 doublon de vecteurs (testé).
+
+## ADR-012 — Horodatages : horloge 12 h et résolution à la minute
+**Statut :** Acceptée.
+**Constat.** Les horodatages sont au format jour/mois et sur une horloge de **12 h sans AM/PM**. Les fichiers de l'après-midi vont de 1:00 à 5:04, et ceux de mardi et mercredi mélangent matin et après-midi. La résolution est de **1 minute**, sauf le lundi, qui a les secondes.
+**Décision.** Une heure inférieure à 8 reçoit +12 h, la capture couvrant environ 8 h–17 h 30. Une heure hors de [8 h, 18 h) après correction est rejetée : aucune n'a été observée. Dans une fenêtre, l'ordre suit (timestamp, fichier, ligne). Une coupure 70/30 ou 85/15 tombant à l'intérieur d'une minute est **déplacée au changement de minute le plus proche**. Tous les flux d'une même minute restent ainsi du même côté, ce qui donne un ordre **strict**, max(train) < min(val) ≤ max(val) < min(test), testé.
+**Conséquences.** Les proportions réelles s'écartent un peu de 70/30 pour les attaques en rafale. La part de test va de 0,24 (DoS Slowhttptest) à 0,35 (PortScan). Elle est publiée dans `data/splits/intervals.csv`.
+
+## ADR-013 — Identifiants et variables retirées
+**Statut :** Acceptée.
+**Décision.** Retirer `flow_id`, les IP et ports source et destination, `protocol` et `timestamp` avant toute écriture. Le port de destination est un raccourci connu (port 80 pour les attaques web) et touche à la vie privée. `protocol` est catégoriel, ce que le cWGAN-GP continu ne modélise pas. `fwd_header_length_1` est une copie exacte de `fwd_header_length`.
+**Conséquences.** Aucune IP n'apparaît dans `data/processed`, `data/splits` ni `results/`, ce qui est vérifié par test avec une expression régulière IPv4.
+
+## ADR-014 — Sélection des variables et contraintes effectives
+**Statut :** Acceptée.
+**Décision.** La sélection est calculée sur le train `reduced_1pct`. Elle supprime d'abord les variables constantes (10 : flags BWD, URG et CWE, et 6 variables « bulk » toujours nulles). Les membres des contraintes d'ordre et de cohérence des totaux (31 variables) sont **protégés** de l'élagage par corrélation, car leur redondance est précisément la structure que la pénalité de B doit faire respecter. Les autres variables sont élaguées si |ρ| > 0,98, la corrélation de Pearson étant calculée sur sign·log1p. Cela supprime 12 variables, dont les copies exactes `subflow_*`, `avg_*_segment_size`, `syn_flag_count` (identique à `fwd_psh_flags`) et `ece_flag_count` (identique à `rst_flag_count`).
+**Résultat.** **54 variables** sur 76 : 30 compteurs, 18 continues et 6 drapeaux binaires (`data/splits/feature_meta.json`). L'encodage 8×8 laisse 10 cases masquées.
+**Contraintes.** Chaque contrainte de `configs/constraints.yaml` est validée sur les vrais flux d'entraînement de `reduced_1pct`, soit 1 307 479 lignes. 72 contraintes sont conservées, avec 0 % de violation. Deux sont rejetées car fausses sur des données réelles : `fwd_iat_total ≤ flow_duration` (5,2 % de violations) et son équivalent backward (2,3 %), une particularité de CICFlowMeter. Le jeu effectif est figé dans `data/splits/constraints_effective.yaml`.
+**Limite.** Le taux de violation de la non-négativité vaut 0 % sur les données réelles par construction, puisque le nettoyage a retiré ces artefacts (ADR-011).

@@ -1,0 +1,67 @@
+label,partition,regime,n
+BENIGN,test,all,568759
+BENIGN,train,full,1127711
+BENIGN,train,reduced_10pct,1127711
+BENIGN,train,reduced_1pct,1127711
+BENIGN,train,reduced_5pct,1127711
+BENIGN,val,all,197795
+Bot,test,all,422
+Bot,train,full,849
+Bot,train,reduced_10pct,85
+Bot,train,reduced_1pct,20
+Bot,train,reduced_5pct,43
+Bot,val,all,142
+DDoS,test,all,39549
+DDoS,train,full,75676
+DDoS,train,reduced_10pct,75676
+DDoS,train,reduced_1pct,75676
+DDoS,train,reduced_5pct,75676
+DDoS,val,all,12767
+DoS GoldenEye,test,all,2790
+DoS GoldenEye,train,full,6161
+DoS GoldenEye,train,reduced_10pct,617
+DoS GoldenEye,train,reduced_1pct,62
+DoS GoldenEye,train,reduced_5pct,309
+DoS GoldenEye,val,all,1330
+DoS Hulk,test,all,51043
+DoS Hulk,train,full,103850
+DoS Hulk,train,reduced_10pct,103850
+DoS Hulk,train,reduced_1pct,103850
+DoS Hulk,train,reduced_5pct,103850
+DoS Hulk,val,all,17662
+DoS Slowhttptest,test,all,1252
+DoS Slowhttptest,train,full,3133
+DoS Slowhttptest,train,reduced_10pct,314
+DoS Slowhttptest,train,reduced_1pct,32
+DoS Slowhttptest,train,reduced_5pct,157
+DoS Slowhttptest,val,all,843
+DoS slowloris,test,all,1547
+DoS slowloris,train,full,3186
+DoS slowloris,train,reduced_10pct,319
+DoS slowloris,train,reduced_1pct,32
+DoS slowloris,train,reduced_5pct,160
+DoS slowloris,val,all,650
+FTP-Patator,test,all,1741
+FTP-Patator,train,full,3541
+FTP-Patator,train,reduced_10pct,355
+FTP-Patator,train,reduced_1pct,36
+FTP-Patator,train,reduced_5pct,178
+FTP-Patator,val,all,645
+PortScan,test,all,641
+PortScan,train,full,672
+PortScan,train,reduced_10pct,68
+PortScan,train,reduced_1pct,20
+PortScan,train,reduced_5pct,34
+PortScan,val,all,537
+SSH-Patator,test,all,944
+SSH-Patator,train,full,1922
+SSH-Patator,train,reduced_10pct,193
+SSH-Patator,train,reduced_1pct,20
+SSH-Patator,train,reduced_5pct,97
+SSH-Patator,val,all,351
+WebAttack,test,all,643
+WebAttack,train,full,1238
+WebAttack,train,reduced_10pct,124
+WebAttack,train,reduced_1pct,20
+WebAttack,train,reduced_5pct,62
+WebAttack,val,all,241

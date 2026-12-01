@@ -1,0 +1,69 @@
+source_file,step,label,n
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,00_raw_nonempty,DDoS,128027
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,00_raw_nonempty,BENIGN,97718
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,03_non_finite,BENIGN,32
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,03_non_finite,DDoS,2
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,04_negative_artifact,BENIGN,89
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,04_negative_artifact,DDoS,19
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,00_raw_nonempty,PortScan,158930
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,00_raw_nonempty,BENIGN,127537
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,03_non_finite,BENIGN,245
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,03_non_finite,PortScan,126
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,04_negative_artifact,BENIGN,176
+Friday-WorkingHours-Morning.pcap_ISCX.csv,00_raw_nonempty,BENIGN,189067
+Friday-WorkingHours-Morning.pcap_ISCX.csv,00_raw_nonempty,Bot,1966
+Friday-WorkingHours-Morning.pcap_ISCX.csv,03_non_finite,BENIGN,112
+Friday-WorkingHours-Morning.pcap_ISCX.csv,03_non_finite,Bot,10
+Friday-WorkingHours-Morning.pcap_ISCX.csv,04_negative_artifact,BENIGN,225
+Monday-WorkingHours.pcap_ISCX.csv,00_raw_nonempty,BENIGN,529918
+Monday-WorkingHours.pcap_ISCX.csv,03_non_finite,BENIGN,437
+Monday-WorkingHours.pcap_ISCX.csv,04_negative_artifact,BENIGN,535
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,00_raw_nonempty,BENIGN,288566
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,00_raw_nonempty,Infiltration,36
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,01_excluded_class,Infiltration,36
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,03_non_finite,BENIGN,207
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,04_negative_artifact,BENIGN,352
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,00_raw_nonempty,BENIGN,168186
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,00_raw_nonempty,Web Attack - Brute Force,1507
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,00_raw_nonempty,Web Attack - XSS,652
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,00_raw_nonempty,Web Attack - Sql Injection,21
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,01_excluded_class,Web Attack - Sql Injection,21
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,03_non_finite,BENIGN,135
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,04_negative_artifact,BENIGN,263
+Tuesday-WorkingHours.pcap_ISCX.csv,00_raw_nonempty,BENIGN,432074
+Tuesday-WorkingHours.pcap_ISCX.csv,00_raw_nonempty,FTP-Patator,7938
+Tuesday-WorkingHours.pcap_ISCX.csv,00_raw_nonempty,SSH-Patator,5897
+Tuesday-WorkingHours.pcap_ISCX.csv,03_non_finite,BENIGN,261
+Tuesday-WorkingHours.pcap_ISCX.csv,03_non_finite,FTP-Patator,3
+Tuesday-WorkingHours.pcap_ISCX.csv,04_negative_artifact,BENIGN,509
+Tuesday-WorkingHours.pcap_ISCX.csv,04_negative_artifact,FTP-Patator,4
+Tuesday-WorkingHours.pcap_ISCX.csv,04_negative_artifact,SSH-Patator,2
+Wednesday-workingHours.pcap_ISCX.csv,00_raw_nonempty,BENIGN,440031
+Wednesday-workingHours.pcap_ISCX.csv,00_raw_nonempty,DoS Hulk,231073
+Wednesday-workingHours.pcap_ISCX.csv,00_raw_nonempty,DoS GoldenEye,10293
+Wednesday-workingHours.pcap_ISCX.csv,00_raw_nonempty,DoS slowloris,5796
+Wednesday-workingHours.pcap_ISCX.csv,00_raw_nonempty,DoS Slowhttptest,5499
+Wednesday-workingHours.pcap_ISCX.csv,00_raw_nonempty,Heartbleed,11
+Wednesday-workingHours.pcap_ISCX.csv,01_excluded_class,Heartbleed,11
+Wednesday-workingHours.pcap_ISCX.csv,03_non_finite,DoS Hulk,949
+Wednesday-workingHours.pcap_ISCX.csv,03_non_finite,BENIGN,348
+Wednesday-workingHours.pcap_ISCX.csv,04_negative_artifact,BENIGN,582
+Wednesday-workingHours.pcap_ISCX.csv,04_negative_artifact,DoS Hulk,159
+Wednesday-workingHours.pcap_ISCX.csv,04_negative_artifact,DoS GoldenEye,5
+ALL,05_conflicting_label_duplicate,PortScan,76265
+ALL,05_conflicting_label_duplicate,DoS Hulk,4882
+ALL,05_conflicting_label_duplicate,BENIGN,1178
+ALL,05_conflicting_label_duplicate,Bot,120
+ALL,05_conflicting_label_duplicate,DDoS,6
+ALL,05_conflicting_label_duplicate,DoS slowloris,2
+ALL,06_exact_duplicate,BENIGN,373146
+ALL,06_exact_duplicate,PortScan,80689
+ALL,06_exact_duplicate,DoS Hulk,52528
+ALL,06_exact_duplicate,SSH-Patator,2678
+ALL,06_exact_duplicate,FTP-Patator,2004
+ALL,06_exact_duplicate,Bot,423
+ALL,06_exact_duplicate,DoS slowloris,411
+ALL,06_exact_duplicate,DoS Slowhttptest,271
+ALL,06_exact_duplicate,WebAttack,37
+ALL,06_exact_duplicate,DDoS,8
+ALL,06_exact_duplicate,DoS GoldenEye,7

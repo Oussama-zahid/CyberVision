@@ -1,6 +1,6 @@
 # PLAN.md — CyberVision Gen
 
-Statut : ✅ Phase 1 terminée (2026-12-01) · prochaine étape : Phase 2 — Données.
+Statut : ✅ Phases 1-2 terminées (2026-12-01) · prochaine étape : Phase 3 — Modèles génératifs.
 Légende : `[ ]` à faire · `[x]` fait · `[~]` en cours.
 
 ---
@@ -17,19 +17,22 @@ Légende : `[ ]` à faire · `[x]` fait · `[~]` en cours.
 - [x] Tests : 31 verts, couverture 97 % ; ruff + mypy --strict propres
 - [x] Commit `chore: project scaffolding`
 
-## Phase 2 — Données (aucune génération avant la fin)
-- [ ] 2.0 Kaggle (ADR-010) : notebook `notebooks/kaggle_prepare_data.ipynb` (clone du dépôt, `pip install -e . --no-deps`, chemins d'entrée/sortie en arguments), `results/environment.json`
-- [ ] 2.1 `data/download` : instructions + choix du dataset Kaggle avec colonne `Timestamp` (source, licence, version — ADR-001)
-- [ ] 2.2 `data/clean` : NaN/inf, colonnes constantes, **doublons exacts avant partition**, suppression IP/Flow ID/ports
-- [ ] 2.3 Harmonisation des étiquettes ; exclusion/regroupement des classes rares, chiffré (ADR-002)
-- [ ] 2.4 `data/feature_selection` : ≤ 64 variables (variance, redondance |ρ|>0.98, pertinence) + `feature_meta.yaml` (type, bornes, groupes min/mean/max, totaux)
-- [ ] 2.5 `data/split` : 70/30 temporel par fenêtre (classe × jour), val = derniers 15 % du train ; indices + SHA-256 dans `data/splits/`
-- [ ] 2.6 `data/reduce` : régimes 1 %, 5 %, 10 % des classes minoritaires (graines fixées), indices versionnés
-- [ ] 2.7 `data/scaler` : `log1p` + min-max ajusté sur train réduit ; inverse différentiable PyTorch
-- [ ] 2.8 `data/matrix8x8` : vecteur ↔ matrice 8×8 + masque de remplissage
-- [ ] 2.9 `results/data_stats.csv` : effectifs classe × partition × régime
-- [ ] Tests : intersections vides ; max ts train < min ts test par fenêtre ; scaler sans val/test ; aucune IP ; aller-retour 8×8 exact ; même sous-ensemble réduit pour générateur et classifieur
-- [ ] Data card (première version) ; commit `feat(data): ...`
+## Phase 2 — Données ✅
+- [x] 2.0 Kaggle (ADR-010) : `notebooks/kaggle_prepare_data.ipynb` (clone, `pip install -e . --no-deps`, `--rebuild-processed`, suite de tests Linux), `utils/env.py` → `results/environment_*.json`
+- [x] 2.1 Source : TrafficLabelling / GeneratedLabelledFlows (ADR-001 révisée), instructions dans le README, SHA-256 des CSV bruts dans le manifeste
+- [x] 2.2 `data/clean.py` : lignes vides, NaN/inf, négatifs impossibles, **doublons exacts avant partition**, vecteurs à étiquettes contradictoires, identifiants retirés (ADR-011, ADR-013)
+- [x] 2.3 Étiquettes normalisées (tiret cp1252), 3 classes exclues, WebAttack regroupée → 11 classes (ADR-002)
+- [x] 2.4 `data/feature_selection.py` : 54/76 variables, membres des contraintes protégés, `feature_meta.json` (ADR-014)
+- [x] 2.5 `data/split.py` : 70/30 temporel par fenêtre (classe × jour), val = derniers 15 % du train, coupures alignées sur les minutes, horloge 12 h corrigée (ADR-012)
+- [x] 2.6 `data/reduce.py` : régimes emboîtés 1/5/10 % des 8 classes minoritaires, plancher 20 (ADR-003)
+- [x] 2.7 `data/scaler.py` : sign·log1p + min-max par régime, ajusté sur le train réduit ; inverse PyTorch différentiable
+- [x] 2.8 `data/matrix8x8.py` : vecteur ↔ 8×8 + masque (numpy et torch)
+- [x] 2.9 `results/data_stats.csv`, `cleaning_report.csv`, `feature_selection_report.csv`, `constraints_real_train.csv`
+- [x] Contraintes validées sur données réelles → `data/splits/constraints_effective.yaml` (72 gardées, 2 rejetées)
+- [x] Gel : `data/splits/` + `manifest.json`, vérification par relance, refus sans `--force`
+- [x] Tests : 80 verts (anti-fuite, équité, IP, 8×8, gel, déterminisme), couverture ≥ 90 % par module de `data`
+- [x] Data card v1 ; commit `feat(data): ...`
+- [ ] À exécuter par l'équipe : notebook Kaggle (vérification Linux + tests sklearn/imblearn)
 
 ## Phase 3 — Modèles génératifs
 - [ ] `models/` : générateur MLP, générateur conv 8×8, critique (sans BatchNorm), `conditioning.py` (embedding, projection)
@@ -71,7 +74,7 @@ Légende : `[ ]` à faire · `[x]` fait · `[~]` en cours.
 ## Décisions (consignées dans docs/decisions.md)
 | # | Sujet | Proposition |
 |---|---|---|
-| ADR-001 | Version du jeu | Version corrigée d'Engelen et al. (2021), qui garde le `Timestamp` et corrige les étiquettes. Repli sur GeneratedLabelledFlows (CIC). |
+| ADR-001 | Version du jeu | GeneratedLabelledFlows / TrafficLabelling (CIC), avec `Timestamp` (révisée). |
 | ADR-002 | Classes rares | Exclure Heartbleed, Infiltration, Web Attack – SQL Injection. Regrouper Brute Force web + XSS en « WebAttack ». Seuils confirmés par les effectifs réels après nettoyage. |
 | ADR-003 | Classes minoritaires du régime réduit | Classes dont l'effectif train < 1 % du total, après nettoyage (par ex. Bot, WebAttack, DoS Slowloris/Slowhttptest, FTP/SSH-Patator). Liste figée en phase 2. |
 | ADR-004 | Normalisation | `log1p` sur variables positives à queue lourde, puis min-max [−1, 1] ; inverse différentiable. |
@@ -80,4 +83,5 @@ Légende : `[ ]` à faire · `[x]` fait · `[~]` en cours.
 | ADR-008 | Poste Windows | Smart App Control bloque `sklearn.ensemble` : imports paresseux + `importorskip`, suite complète en CI Linux/Docker/Kaggle. |
 | ADR-009 | WGAN-GP | λ=10, n_critic=5, Adam(1e-4, (0, 0.9)), pas de BatchNorm. |
 | ADR-010 | Environnement | Kaggle = exécution de référence (données, entraînement, évaluation) ; local = code, tests rapides, API/web. |
+| ADR-011…014 | Données | Nettoyage et doublons, horloge 12 h, identifiants retirés, sélection et contraintes effectives. |
 | ADR-007 | Ratios synthétique/réel | +100 % et +300 % de l'effectif réduit de chaque classe rare (2 ratios). |

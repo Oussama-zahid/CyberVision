@@ -1,0 +1,380 @@
+[
+  {
+    "index": 0,
+    "kind": "count",
+    "name": "fwd_packet_length_min",
+    "train_max": 2325.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 1,
+    "kind": "continuous",
+    "name": "fwd_packet_length_mean",
+    "train_max": 5560.297297,
+    "train_min": 0.0
+  },
+  {
+    "index": 2,
+    "kind": "count",
+    "name": "fwd_packet_length_max",
+    "train_max": 24820.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 3,
+    "kind": "count",
+    "name": "bwd_packet_length_min",
+    "train_max": 2146.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 4,
+    "kind": "continuous",
+    "name": "bwd_packet_length_mean",
+    "train_max": 3869.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 5,
+    "kind": "count",
+    "name": "bwd_packet_length_max",
+    "train_max": 19530.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 6,
+    "kind": "count",
+    "name": "min_packet_length",
+    "train_max": 1448.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 7,
+    "kind": "continuous",
+    "name": "packet_length_mean",
+    "train_max": 3337.142857,
+    "train_min": 0.0
+  },
+  {
+    "index": 8,
+    "kind": "count",
+    "name": "max_packet_length",
+    "train_max": 24820.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 9,
+    "kind": "count",
+    "name": "flow_iat_min",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 10,
+    "kind": "continuous",
+    "name": "flow_iat_mean",
+    "train_max": 120000000.0,
+    "train_min": 0.5
+  },
+  {
+    "index": 11,
+    "kind": "count",
+    "name": "flow_iat_max",
+    "train_max": 120000000.0,
+    "train_min": 1.0
+  },
+  {
+    "index": 12,
+    "kind": "count",
+    "name": "fwd_iat_min",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 13,
+    "kind": "continuous",
+    "name": "fwd_iat_mean",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 14,
+    "kind": "count",
+    "name": "fwd_iat_max",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 15,
+    "kind": "count",
+    "name": "bwd_iat_min",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 16,
+    "kind": "continuous",
+    "name": "bwd_iat_mean",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 17,
+    "kind": "count",
+    "name": "bwd_iat_max",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 18,
+    "kind": "count",
+    "name": "active_min",
+    "train_max": 107000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 19,
+    "kind": "continuous",
+    "name": "active_mean",
+    "train_max": 107000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 20,
+    "kind": "count",
+    "name": "active_max",
+    "train_max": 107000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 21,
+    "kind": "count",
+    "name": "idle_min",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 22,
+    "kind": "continuous",
+    "name": "idle_mean",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 23,
+    "kind": "count",
+    "name": "idle_max",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 24,
+    "kind": "count",
+    "name": "fwd_iat_total",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 25,
+    "kind": "count",
+    "name": "flow_duration",
+    "train_max": 119999993.0,
+    "train_min": 1.0
+  },
+  {
+    "index": 26,
+    "kind": "count",
+    "name": "bwd_iat_total",
+    "train_max": 120000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 27,
+    "kind": "count",
+    "name": "total_length_of_fwd_packets",
+    "train_max": 909229.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 28,
+    "kind": "count",
+    "name": "total_fwd_packets",
+    "train_max": 112141.0,
+    "train_min": 1.0
+  },
+  {
+    "index": 29,
+    "kind": "count",
+    "name": "total_length_of_bwd_packets",
+    "train_max": 399000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 30,
+    "kind": "count",
+    "name": "total_backward_packets",
+    "train_max": 157388.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 31,
+    "kind": "binary_flag",
+    "name": "fwd_psh_flags",
+    "train_max": 1.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 32,
+    "kind": "binary_flag",
+    "name": "fin_flag_count",
+    "train_max": 1.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 33,
+    "kind": "binary_flag",
+    "name": "rst_flag_count",
+    "train_max": 1.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 34,
+    "kind": "binary_flag",
+    "name": "psh_flag_count",
+    "train_max": 1.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 35,
+    "kind": "binary_flag",
+    "name": "ack_flag_count",
+    "train_max": 1.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 36,
+    "kind": "binary_flag",
+    "name": "urg_flag_count",
+    "train_max": 1.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 37,
+    "kind": "count",
+    "name": "fwd_header_length",
+    "train_max": 2289684.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 38,
+    "kind": "count",
+    "name": "bwd_header_length",
+    "train_max": 3147772.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 39,
+    "kind": "count",
+    "name": "act_data_pkt_fwd",
+    "train_max": 108273.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 40,
+    "kind": "count",
+    "name": "init_win_bytes_forward",
+    "train_max": 65535.0,
+    "train_min": -1.0
+  },
+  {
+    "index": 41,
+    "kind": "count",
+    "name": "init_win_bytes_backward",
+    "train_max": 65535.0,
+    "train_min": -1.0
+  },
+  {
+    "index": 42,
+    "kind": "continuous",
+    "name": "flow_bytes_s",
+    "train_max": 2071000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 43,
+    "kind": "continuous",
+    "name": "bwd_packets_s",
+    "train_max": 2000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 44,
+    "kind": "count",
+    "name": "min_seg_size_forward",
+    "train_max": 138.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 45,
+    "kind": "count",
+    "name": "down_up_ratio",
+    "train_max": 35.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 46,
+    "kind": "continuous",
+    "name": "fwd_packet_length_std",
+    "train_max": 7125.596845843696,
+    "train_min": 0.0
+  },
+  {
+    "index": 47,
+    "kind": "continuous",
+    "name": "bwd_packet_length_std",
+    "train_max": 6694.376371,
+    "train_min": 0.0
+  },
+  {
+    "index": 48,
+    "kind": "continuous",
+    "name": "flow_iat_std",
+    "train_max": 84800000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 49,
+    "kind": "continuous",
+    "name": "fwd_iat_std",
+    "train_max": 84602929.27698219,
+    "train_min": 0.0
+  },
+  {
+    "index": 50,
+    "kind": "continuous",
+    "name": "bwd_iat_std",
+    "train_max": 84418013.7826341,
+    "train_min": 0.0
+  },
+  {
+    "index": 51,
+    "kind": "continuous",
+    "name": "packet_length_std",
+    "train_max": 4731.522394,
+    "train_min": 0.0
+  },
+  {
+    "index": 52,
+    "kind": "continuous",
+    "name": "active_std",
+    "train_max": 70000000.0,
+    "train_min": 0.0
+  },
+  {
+    "index": 53,
+    "kind": "continuous",
+    "name": "idle_std",
+    "train_max": 76900000.0,
+    "train_min": 0.0
+  }
+]

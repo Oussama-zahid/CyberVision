@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
-![Statut](https://img.shields.io/badge/statut-phase%201%20%2F%206-orange)
+![Statut](https://img.shields.io/badge/statut-phase%202%20%2F%206-orange)
 
 ## 1. Résumé
 
@@ -30,23 +30,23 @@ Générer des exemples synthétiques est une piste. Mais un flux réseau obéit 
 |---|---|---|---|
 | WGAN-GP conditionnel entraîné depuis zéro | `src/cybervision/models/`, `losses/wgan_gp.py` | tests phase 3 | ⏳ phase 3 |
 | Pas de BatchNorm dans le critique, λ=10, n_critic=5 | `configs/gan_base.yaml`, `config.py` | `tests/unit/test_config.py` | ✅ config |
-| ≤ 64 variables numériques | `config.py` (`max_features ≤ 64`), `data/feature_selection.py` | `test_data_config_limits` | ✅ config · ⏳ données |
-| Doublons exacts supprimés avant partition, NaN/inf traités | `data/clean.py` | tests phase 2 | ⏳ phase 2 |
-| Partition temporelle 70/30 par fenêtre d'attaque | `data/split.py`, `configs/data.yaml` | tests phase 2 (ordre temporel) | ⏳ phase 2 |
-| Partitions figées et versionnées avant génération | `data/splits/` + SHA-256 | tests phase 2 | ⏳ phase 2 |
-| Scaler ajusté sur le train uniquement | `data/scaler.py` | tests phase 2 | ⏳ phase 2 |
-| Matrice 8×8 + masque, retour exact en table | `data/matrix8x8.py` | tests phase 2 | ⏳ phase 2 |
+| ≤ 64 variables numériques (54 retenues) | `config.py`, `data/feature_selection.py` | `test_data_config_limits`, `test_feature_selection` | ✅ |
+| Doublons exacts supprimés avant partition, NaN/inf traités | `data/clean.py` | `test_no_exact_duplicate_feature_vectors` | ✅ |
+| Partition temporelle 70/30 par fenêtre d'attaque | `data/split.py`, `configs/data.yaml` | `test_strict_temporal_order_within_each_window`, `test_split_is_not_by_day` | ✅ |
+| Partitions figées et versionnées avant génération | `data/splits/` + `manifest.json` (SHA-256) | `test_rerun_verifies_and_tampering_is_detected` | ✅ |
+| Scaler ajusté sur le train (réduit) uniquement | `data/scaler.py`, `data/pipeline.py` | `test_scaler_fitted_on_reduced_train_only` | ✅ |
+| Matrice 8×8 + masque, retour exact en table | `data/matrix8x8.py` | `test_matrix_roundtrip_exact` | ✅ |
 | (A) référence + comparaison à SMOTE | `configs/gan_A.yaml`, `baselines/smote.py` | `test_variant_mechanisms_are_incremental` | ✅ config |
-| (B) pénalité de plausibilité déclarative | `configs/constraints.yaml`, `losses/plausibility.py` | `test_constraints_reference_canonical_names` | ✅ config · ⏳ perte |
+| (B) pénalité de plausibilité déclarative | `configs/constraints.yaml` → `data/splits/constraints_effective.yaml`, `losses/plausibility.py` | `test_effective_constraints_hold_on_real_train` | ✅ contraintes · ⏳ perte |
 | (C) conditionnement renforcé des classes rares | `configs/gan_C.yaml` | `test_gan_config_rejects_invalid` | ✅ config |
 | A/B/C à budget identique | `configs/gan_base.yaml` (héritage `extends`) | `test_abc_share_identical_budget` | ✅ |
 | Classifieur auxiliaire ≠ classifieur d'évaluation | `config.py` (`aux_mlp`), ADR-005 | tests phase 4 | ✅ config |
 | RF/boosting **et** MLP, ≥ 3 graines, ≥ 2 ratios | `configs/eval.yaml`, `EvalConfig` | `test_eval_config_enforces_protocol` | ✅ |
-| Régime réduit, même sous-ensemble pour GAN et classifieur | `data/reduce.py` | tests phase 2 | ⏳ phase 2 |
+| Régime réduit, même sous-ensemble pour GAN et classifieur | `data/reduce.py`, `data/store.load_partition` | `test_generator_and_classifier_get_identical_reduced_subset`, `test_regimes_nested_and_only_minority_reduced` | ✅ |
 | Test réel uniquement, seuils fixés sur validation | `evaluation/` | tests phase 4 | ⏳ phase 4 |
 | IC 95 % bootstrap sur F1 macro | `evaluation/bootstrap.py` | tests phase 4 | ⏳ phase 4 |
 | Violations de contraintes, taux de doublons | `evaluation/constraints_check.py`, `memorization.py` | tests phase 4 | ⏳ phase 4 |
-| Aucune IP ni donnée personnelle | `configs/data.yaml` (`identifier_columns`), hook pre-commit | tests phase 2 | ✅ config · ⏳ données |
+| Aucune IP ni donnée personnelle | `configs/data.yaml` (`identifier_columns`), hook pre-commit | `test_no_identifiers_or_ips_in_outputs` | ✅ |
 | Checkpoints au moins horaires, temps GPU journalisé | `TrainingConfig` (≤ 60 min), `training/gpu_timer.py` | `test_gan_config_rejects_invalid` | ✅ config · ⏳ phase 3 |
 
 ## 5. Architecture globale
@@ -70,10 +70,14 @@ Le détail se trouve dans [docs/architecture.md](docs/architecture.md).
 
 ## 6. Données
 
-- **Source :** CIC-IDS2017 (Sharafaldin et al., 2018), version corrigée d'Engelen et al. (2021). Voir l'[ADR-001](docs/decisions.md). Les données sources ne sont **pas redistribuées**.
-- **Nettoyage :** NaN et infinis traités, colonnes constantes supprimées, **doublons exacts supprimés avant la partition**, identifiants (Flow ID, IP, ports, Timestamp) retirés des variables.
-- **Classes :** Heartbleed, Infiltration et SQL Injection sont exclues. Brute Force web et XSS sont regroupées en `WebAttack` ([ADR-002](docs/decisions.md)). Effectifs : `TODO — à remplir après exécution`.
-- **Partition temporelle :** chaque attaque n'apparaît qu'un seul jour, donc une partition par jour retirerait des classes du test. Dans chaque fenêtre classe × jour, les flux sont triés par horodatage. Les premiers 70 % vont au train, les derniers 30 % au test. La validation correspond aux derniers 15 % du train.
+Le détail complet est dans la [fiche de données](docs/data_card.md) et dans les ADR 001 à 003 et 011 à 014 de [docs/decisions.md](docs/decisions.md).
+
+- **Source :** CIC-IDS2017 (Sharafaldin et al., 2018), version *GeneratedLabelledFlows* : 8 CSV, 85 colonnes, avec `Timestamp`. Les données sources ne sont **pas redistribuées**.
+- **Nettoyage, avant toute partition :** sur 2 830 743 flux non vides, on retire les NaN et infinis (2 867), les valeurs négatives impossibles (2 920), les vecteurs à étiquettes contradictoires (82 453) et les **doublons exacts** (512 202). Il reste **2 230 233 flux uniques**.
+- **Classes :** Heartbleed, Infiltration et SQL Injection sont exclues. Brute Force web et XSS sont regroupées en `WebAttack`. Il reste **11 classes**.
+- **Particularité de PortScan :** 99 % des flux PortScan sont identiques à des flux bénins ou en double. Il en reste 1 850.
+- **Horodatages :** l'horloge sur 12 h sans AM/PM est corrigée. La résolution est d'une minute, et les coupures tombent sur des changements de minute ([ADR-012](docs/decisions.md)).
+- **Partition temporelle :** chaque attaque n'apparaît qu'un seul jour, donc une partition par jour retirerait des classes du test. Dans chaque fenêtre classe × jour, les flux sont triés par horodatage. Les premiers 70 % vont au train, les derniers 30 % au test. La validation correspond aux derniers 15 % du train. L'ordre est strict, ce qui est vérifié par test.
 
 ```mermaid
 gantt
@@ -85,9 +89,27 @@ gantt
     test       :700, 1000
 ```
 
-- **Régimes réduits :** 1 %, 5 % et 10 % du train des classes minoritaires ([ADR-003](docs/decisions.md)).
-- **Tableau des effectifs :** `TODO — results/data_stats.csv, phase 2`.
-- **Vie privée :** aucune adresse IP ni identifiant de flux n'est écrit sur disque après le nettoyage.
+- **Régimes réduits :** seul le train des 8 classes minoritaires est réduit : Bot, DoS GoldenEye, DoS Slowhttptest, DoS slowloris, FTP-Patator, PortScan, SSH-Patator et WebAttack. Les régimes gardent 1 %, 5 % ou 10 %, avec un plancher de 20 lignes, et sont emboîtés.
+
+| Classe | Train complet | Train 10 % | Train 5 % | Train 1 % | Validation | Test |
+|:--|--:|--:|--:|--:|--:|--:|
+| BENIGN | 1 127 711 | 1 127 711 | 1 127 711 | 1 127 711 | 197 795 | 568 759 |
+| Bot | 849 | 85 | 43 | 20 | 142 | 422 |
+| DDoS | 75 676 | 75 676 | 75 676 | 75 676 | 12 767 | 39 549 |
+| DoS GoldenEye | 6 161 | 617 | 309 | 62 | 1 330 | 2 790 |
+| DoS Hulk | 103 850 | 103 850 | 103 850 | 103 850 | 17 662 | 51 043 |
+| DoS Slowhttptest | 3 133 | 314 | 157 | 32 | 843 | 1 252 |
+| DoS slowloris | 3 186 | 319 | 160 | 32 | 650 | 1 547 |
+| FTP-Patator | 3 541 | 355 | 178 | 36 | 645 | 1 741 |
+| PortScan | 672 | 68 | 34 | 20 | 537 | 641 |
+| SSH-Patator | 1 922 | 193 | 97 | 20 | 351 | 944 |
+| WebAttack | 1 238 | 124 | 62 | 20 | 241 | 643 |
+
+*Source : `results/data_stats.csv`.*
+
+- **Variables :** 54 variables sur 76 : 30 compteurs, 18 continues et 6 drapeaux. La sélection est faite sur le train `reduced_1pct`. Les membres des contraintes min/moyenne/max et des totaux sont protégés de l'élagage par corrélation ([ADR-014](docs/decisions.md)).
+- **Contraintes effectives :** 72 contraintes, toutes respectées par 100 % des vrais flux d'entraînement. Deux candidates ont été rejetées car violées par les données réelles (`results/constraints_real_train.csv`).
+- **Vie privée :** les IP, ports, Flow ID et protocole sont retirés avant toute écriture. Un test vérifie qu'aucune IPv4 n'apparaît dans les sorties.
 
 ## 7. Méthode
 
@@ -154,7 +176,11 @@ uv run pre-commit install
 
 **Exécution de référence sur Kaggle** ([ADR-010](docs/decisions.md)) : le pipeline de données, l'entraînement et l'évaluation complète tournent sur Kaggle. Le poste local sert au développement, aux tests rapides et à l'application web. Les notebooks Kaggle sont dans `notebooks/` (`TODO — phases 2 et 3`).
 
-**Données :** `TODO — phase 2` (dataset Kaggle à attacher au notebook).
+**Données, en local :**
+1. Téléchargez CIC-IDS2017 depuis https://www.unb.ca/cic/datasets/ids-2017.html. Prenez le dossier **TrafficLabelling** (ou *GeneratedLabelledFlows*), et **pas** *MachineLearningCVE*, qui n'a pas d'horodatage.
+2. Copiez les 8 CSV dans `data/raw/cic_generated_labelled_flows/`. Ce dossier est ignoré par git.
+
+**Données, sur Kaggle :** ajoutez le dataset privé `oussamazahid8/trafficlabelling` au notebook [notebooks/kaggle_prepare_data.ipynb](notebooks/kaggle_prepare_data.ipynb).
 
 ## 14. Reproduire les résultats pas à pas
 
@@ -168,7 +194,16 @@ uv run python tasks.py figures              # make figures
 uv run python tasks.py all --fast           # make all FAST=1 (smoke test CPU)
 ```
 
-Les étapes non encore implémentées échouent explicitement : elles renvoient un code de sortie non nul. Le guide Kaggle et les temps estimés arrivent en phase 3 (`TODO`).
+**Phase 2, données :**
+
+```bash
+uv run python scripts/01_prepare_data.py                    # environ 2 min (PC local, 20 cœurs) ; vérifie les partitions figées
+uv run python scripts/01_prepare_data.py --fast-dev-run     # échantillon de 2 % -> data/fast/ (jamais figé)
+```
+
+Les partitions de `data/splits/` sont **figées et versionnées**. Une relance recalcule tout et compare les SHA-256. Si un artefact diffère, le script s'arrête avec le code 2, et seul `--force` permet d'écraser. Sur Kaggle, `--rebuild-processed` reconstruit seulement `data/processed/clean.parquet` et vérifie qu'il reproduit exactement les partitions du dépôt, sans jamais les régénérer.
+
+Les étapes non encore implémentées (phases 3 et suivantes) échouent explicitement, avec un code de sortie non nul.
 
 ## 15. Lancer l'application
 
@@ -215,7 +250,8 @@ uv run python tasks.py lint     # ruff + mypy --strict
 |---|---|
 | `tests/unit/test_config.py` | Configurations valides, budget identique A/B/C, règles du protocole, héritage, immutabilité |
 | `tests/unit/test_utils.py` | Graines reproductibles, SHA-256, JSON stable, YAML, logger |
-| Anti-fuite (phase 2) | Partitions disjointes, ordre temporel, scaler, absence d'IP, aller-retour 8×8, équité |
+| `tests/unit/test_data_units.py` | Noms canoniques, étiquettes, horloge 12 h, coupures temporelles, régimes emboîtés, scaler et inverse PyTorch différentiable, aller-retour 8×8, contraintes, sélection |
+| `tests/integration/test_data_pipeline.py` | **Anti-fuite et équité** sur un faux CIC-IDS2017 reproduisant les défauts du vrai : partitions disjointes, ordre temporel strict par fenêtre, partition non faite par jour, scaler sans val ni test (valeur extrême placée dans le test), même sous-ensemble réduit pour le générateur et le classifieur, absence d'IP, doublons supprimés, gel et détection d'altération, déterminisme, mode Kaggle `--rebuild-processed` |
 
 ## 19. Données produites
 

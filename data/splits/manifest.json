@@ -1,0 +1,193 @@
+{
+  "artefacts": {
+    "constraints_effective.yaml": "f9018a8252e937a2962881d98df0dc593ffdbb91bb22450289f429bf47224c1c",
+    "feature_meta.json": "ba9103f91f1e9208f6abbcaa732b497b6b395f484708cdf84a6fed313a115569",
+    "intervals.csv": "65d224a15411bf7deafe4ca8e12fe0e3d7000ada8a533bb483d4e157ed6d15b4",
+    "minority_ranks.csv": "a312ef1287146998a7b8755015ea6d9f4dd739efd0d97d31f117783ff245216c",
+    "regimes.csv": "48c0f33af8e2eaaf306565c9de63c28c3469c4646efa18d2597e143b184f070e",
+    "scaler_full.json": "7ed61b592ff0a54eede983bfa9fb4611550c0d94e71cee35b982d46db3f210b2",
+    "scaler_reduced_10pct.json": "7ad5373ba818a80900d223fe38fd3b0ea52d18f07cb5a820a7637d528f8d5579",
+    "scaler_reduced_1pct.json": "7ad5373ba818a80900d223fe38fd3b0ea52d18f07cb5a820a7637d528f8d5579",
+    "scaler_reduced_5pct.json": "7ad5373ba818a80900d223fe38fd3b0ea52d18f07cb5a820a7637d528f8d5579"
+  },
+  "classes": [
+    "BENIGN",
+    "Bot",
+    "DDoS",
+    "DoS GoldenEye",
+    "DoS Hulk",
+    "DoS Slowhttptest",
+    "DoS slowloris",
+    "FTP-Patator",
+    "PortScan",
+    "SSH-Patator",
+    "WebAttack"
+  ],
+  "code_version": "0.1.0",
+  "config": {
+    "benign_label": "BENIGN",
+    "class_groups": {
+      "WebAttack": [
+        "Web Attack - Brute Force",
+        "Web Attack - XSS"
+      ]
+    },
+    "clock": {
+      "twelve_hour_clock": true,
+      "workday_end_hour": 18,
+      "workday_start_hour": 8
+    },
+    "conflicting_duplicates": "drop_all",
+    "constraints_path": "configs\\constraints.yaml",
+    "drop_columns": [
+      "fwd_header_length_1"
+    ],
+    "excluded_classes": [
+      "Heartbleed",
+      "Infiltration",
+      "Web Attack - Sql Injection"
+    ],
+    "fast_dev_fraction": 0.02,
+    "features": {
+      "always_keep": [],
+      "correlation_sample_rows": 400000,
+      "fit_regime": "reduced_1pct",
+      "max_abs_correlation": 0.98,
+      "max_features": 64,
+      "min_variance": 1e-08
+    },
+    "identifier_columns": [
+      "flow_id",
+      "source_ip",
+      "source_port",
+      "destination_ip",
+      "destination_port",
+      "protocol",
+      "timestamp"
+    ],
+    "max_real_violation_rate": 0.001,
+    "processed_dir": "data\\processed",
+    "raw_dir": "data\\raw\\cic_generated_labelled_flows",
+    "raw_encoding": "latin-1",
+    "raw_glob": "*.csv",
+    "reduced": {
+      "auto_minority_threshold": 0.01,
+      "fractions": [
+        0.01,
+        0.05,
+        0.1
+      ],
+      "min_rows_per_class": 20,
+      "minority_classes": [],
+      "seed": 0
+    },
+    "results_dir": "results",
+    "scaler": {
+      "feature_range": [
+        -1.0,
+        1.0
+      ],
+      "fit_on": "reduced_train",
+      "kind": "log_minmax"
+    },
+    "source": "cic_generated_labelled_flows",
+    "split": {
+      "timestamp_column": "timestamp",
+      "train_frac": 0.7,
+      "val_frac_of_train": 0.15,
+      "window_keys": [
+        "label",
+        "day"
+      ]
+    },
+    "splits_dir": "data\\splits"
+  },
+  "created_at": "2026-12-01T21:49:13+00:00",
+  "fast_dev_run": false,
+  "features": [
+    "fwd_packet_length_min",
+    "fwd_packet_length_mean",
+    "fwd_packet_length_max",
+    "bwd_packet_length_min",
+    "bwd_packet_length_mean",
+    "bwd_packet_length_max",
+    "min_packet_length",
+    "packet_length_mean",
+    "max_packet_length",
+    "flow_iat_min",
+    "flow_iat_mean",
+    "flow_iat_max",
+    "fwd_iat_min",
+    "fwd_iat_mean",
+    "fwd_iat_max",
+    "bwd_iat_min",
+    "bwd_iat_mean",
+    "bwd_iat_max",
+    "active_min",
+    "active_mean",
+    "active_max",
+    "idle_min",
+    "idle_mean",
+    "idle_max",
+    "fwd_iat_total",
+    "flow_duration",
+    "bwd_iat_total",
+    "total_length_of_fwd_packets",
+    "total_fwd_packets",
+    "total_length_of_bwd_packets",
+    "total_backward_packets",
+    "fwd_psh_flags",
+    "fin_flag_count",
+    "rst_flag_count",
+    "psh_flag_count",
+    "ack_flag_count",
+    "urg_flag_count",
+    "fwd_header_length",
+    "bwd_header_length",
+    "act_data_pkt_fwd",
+    "init_win_bytes_forward",
+    "init_win_bytes_backward",
+    "flow_bytes_s",
+    "bwd_packets_s",
+    "min_seg_size_forward",
+    "down_up_ratio",
+    "fwd_packet_length_std",
+    "bwd_packet_length_std",
+    "flow_iat_std",
+    "fwd_iat_std",
+    "bwd_iat_std",
+    "packet_length_std",
+    "active_std",
+    "idle_std"
+  ],
+  "minority_classes": [
+    "Bot",
+    "DoS GoldenEye",
+    "DoS Slowhttptest",
+    "DoS slowloris",
+    "FTP-Patator",
+    "PortScan",
+    "SSH-Patator",
+    "WebAttack"
+  ],
+  "n_rows_clean": 2230233,
+  "partition_ids_sha256": {
+    "test": "bd6cba7ee764d99d42f2cbcee7d9fa093d86a03d26340ab861dd15bbd83bbaaf",
+    "train@full": "8c12b38dd4ad78976024a924d01140a6ad79bb47aaa489d599985b27327b9465",
+    "train@reduced_10pct": "73b5ea065de450f995b3c164d62e6db923b53b525552704657d75e8d0cf0e295",
+    "train@reduced_1pct": "a950b34e50b869de4f8cbe37442afa0dd65cb95b3ea0c9f65376fb5b8b6ef8bc",
+    "train@reduced_5pct": "aa23b654e3cbbfe2a0fdbc31473a88e01fcc54151cb9e0d26f72f70da106186c",
+    "val": "a487eec63d11c2f2d8b8ee0ce163ce0f49bbb5563238b0e93aece28db966131f"
+  },
+  "raw_files_sha256": {
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv": "c061cd98f39d8054aeaed6244a5129a20b3985983d0d022b860ae8aa07fe8d21",
+    "Monday-WorkingHours.pcap_ISCX.csv": "96f26aea87d513073769b48ce204c2921791149e1c6225f7db65a3fed7973820",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv": "d74238e054023c8bd4d8056650463cadb25c100fb0e26ebd4272c07b5c022c4b",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170"
+  },
+  "source": "cic_generated_labelled_flows"
+}

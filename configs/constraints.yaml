@@ -9,8 +9,21 @@
 # Note: init_win_bytes_forward / _backward can equal -1 in CIC-IDS2017 (field absent),
 # so they are deliberately NOT in non_negative.
 
+# Also used by cleaning: real rows with a negative value here are CICFlowMeter artefacts
+# (negative durations / inter-arrival times, header-length overflow) and are removed (ADR-011).
 non_negative:
   - flow_duration
+  - flow_bytes_s
+  - flow_packets_s
+  - fwd_packets_s
+  - bwd_packets_s
+  - flow_iat_min
+  - fwd_header_length
+  - bwd_header_length
+  - min_seg_size_forward
+  - down_up_ratio
+  - avg_fwd_segment_size
+  - avg_bwd_segment_size
   - total_fwd_packets
   - total_backward_packets
   - total_length_of_fwd_packets

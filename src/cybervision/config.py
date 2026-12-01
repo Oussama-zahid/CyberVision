@@ -72,6 +72,16 @@ class FeatureSelectionConfig(StrictModel):
     min_variance: float = Field(1e-8, ge=0.0)
     max_abs_correlation: float = Field(0.98, gt=0.0, le=1.0)
     always_keep: tuple[str, ...] = ()
+    correlation_sample_rows: int = Field(400_000, ge=1_000)
+    fit_regime: str = "reduced_1pct"  # smallest nested regime: valid for every regime
+
+
+class ClockConfig(StrictModel):
+    """CIC-IDS2017 timestamps use a 12-hour clock without AM/PM (ADR-012)."""
+
+    twelve_hour_clock: bool = True
+    workday_start_hour: int = Field(8, ge=1, le=12)
+    workday_end_hour: int = Field(18, ge=13, le=24)
 
 
 class DataConfig(StrictModel):
@@ -79,10 +89,19 @@ class DataConfig(StrictModel):
     raw_dir: Path = Path("data/raw")
     processed_dir: Path = Path("data/processed")
     splits_dir: Path = Path("data/splits")
+    results_dir: Path = Path("results")
+    raw_glob: str = "*.csv"
+    raw_encoding: str = "latin-1"
     identifier_columns: tuple[str, ...]
+    drop_columns: tuple[str, ...] = ()
     excluded_classes: tuple[str, ...] = ()
     class_groups: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     benign_label: str = "BENIGN"
+    clock: ClockConfig = ClockConfig()
+    conflicting_duplicates: Literal["drop_all", "keep_first"] = "drop_all"
+    constraints_path: Path = Path("configs/constraints.yaml")
+    max_real_violation_rate: float = Field(0.001, ge=0.0, lt=1.0)
+    fast_dev_fraction: float = Field(0.02, gt=0.0, le=1.0)
     split: SplitConfig = SplitConfig()
     reduced: ReducedRegimeConfig = ReducedRegimeConfig()
     scaler: ScalerConfig = ScalerConfig()
@@ -96,7 +115,22 @@ class DataConfig(StrictModel):
             raise ValueError(f"classes both excluded and grouped: {sorted(clash)}")
         if self.benign_label in self.reduced.minority_classes:
             raise ValueError("the benign class cannot be a reduced minority class")
+        if self.split.timestamp_column not in self.identifier_columns:
+            raise ValueError("the timestamp must be an identifier column (never a feature)")
+        if self.features.fit_regime not in self.regime_names():
+            raise ValueError(f"features.fit_regime must be one of {self.regime_names()}")
         return self
+
+    def regime_names(self) -> tuple[str, ...]:
+        """``reduced_1pct``, ``reduced_5pct``, ... plus ``full`` (no reduction)."""
+        return (*(regime_name(f) for f in self.reduced.fractions), "full")
+
+
+def regime_name(fraction: float) -> str:
+    """0.01 -> ``reduced_1pct``; 0.005 -> ``reduced_0p5pct``."""
+    pct = round(fraction * 100, 6)
+    text = f"{pct:g}".replace(".", "p")
+    return f"reduced_{text}pct"
 
 
 # ---------------------------------------------------------------------- constraints

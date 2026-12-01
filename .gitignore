@@ -42,3 +42,9 @@ Thumbs.db
 .idea/
 .vscode/
 .claude/settings.local.json
+
+# Fast-dev-run outputs (never frozen)
+data/fast/
+results/fast/
+data/splits.tmp/
+data/processed/_stage/

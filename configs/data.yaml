@@ -1,24 +1,33 @@
 # Data pipeline configuration (Phase 2). Column names are canonical snake_case
 # (lowercase, non-alphanumeric -> "_"), applied right after loading the raw CSVs.
+# Paths are relative to the repository root and can be overridden on the command line
+# (Kaggle: --raw-dir /kaggle/input/..., --out-root /kaggle/working).
 
-source: engelen2021            # ADR-001 — fallback: cic_generated_labelled_flows
-raw_dir: data/raw
+source: cic_generated_labelled_flows   # ADR-001 (revised): TrafficLabelling CSVs with Timestamp
+raw_dir: data/raw/cic_generated_labelled_flows
 processed_dir: data/processed
 splits_dir: data/splits
+results_dir: results
+raw_glob: "*.csv"
+raw_encoding: latin-1
 
-# Removed before anything is written to disk (privacy + no shortcut learning). ADR-001.
+# Removed before anything is written to disk (privacy + no shortcut learning).
 identifier_columns:
   - flow_id
-  - src_ip
-  - dst_ip
-  - src_port
-  - dst_port
-  - protocol          # kept out of the 64 features; re-evaluated in Phase 2
+  - source_ip
+  - source_port
+  - destination_ip
+  - destination_port
+  - protocol          # categorical; excluded from the continuous feature set (ADR-013)
   - timestamp         # used ONLY to order the temporal split, never as a feature
+
+# Exact copy of fwd_header_length in the raw files.
+drop_columns:
+  - fwd_header_length_1
 
 benign_label: BENIGN
 
-# ADR-002 — final list confirmed by the post-cleaning counts in results/data_stats.csv.
+# ADR-002 — counts in results/cleaning_report.csv.
 excluded_classes:
   - Heartbleed
   - Infiltration
@@ -27,6 +36,16 @@ class_groups:
   WebAttack:
     - "Web Attack - Brute Force"
     - "Web Attack - XSS"
+
+clock:                      # ADR-012
+  twelve_hour_clock: true
+  workday_start_hour: 8
+  workday_end_hour: 18
+
+conflicting_duplicates: drop_all   # ADR-011: identical feature vectors with different labels
+constraints_path: configs/constraints.yaml
+max_real_violation_rate: 0.001     # a constraint broken by > 0.1 % of real train rows is dropped
+fast_dev_fraction: 0.02            # --fast-dev-run: 2 % of each raw file, written to data/fast/
 
 split:
   train_frac: 0.70          # per attack window (label x day), ordered by timestamp
@@ -51,3 +70,5 @@ features:
   min_variance: 1.0e-8
   max_abs_correlation: 0.98
   always_keep: []
+  correlation_sample_rows: 400000
+  fit_regime: reduced_1pct

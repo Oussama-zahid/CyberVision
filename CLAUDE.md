@@ -41,7 +41,8 @@ tests ; la CI Linux fait foi. Ne jamais tenter de contourner la politique.
 **Kaggle = environnement d'exécution de référence (ADR-010)** : données, entraînement, évaluation complète.
 Local = code + tests rapides + API/web. Sur Kaggle : `pip install -e . --no-deps` (garder torch/sklearn de l'image),
 chemins via arguments/variables d'environnement (jamais `/kaggle/...` en dur), versions tracées dans
-`results/environment.json`. Les splits/résultats produits sur Kaggle sont rapatriés et commités.
+`results/environment_*.json`. Les splits/résultats produits sur Kaggle sont rapatriés et commités.
+Sur Kaggle : `01_prepare_data.py --rebuild-processed` (reconstruit clean.parquet, vérifie, ne régénère JAMAIS data/splits).
 
 ## Commandes utiles (`uv run python tasks.py <tâche>` ≡ `make <tâche>`)
 ```
@@ -54,3 +55,10 @@ make test         # pytest + couverture
 make lint         # ruff + mypy
 make api / make web / make all FAST=1
 ```
+
+## État des données (phase 2, figé)
+- Accès unique aux lignes réelles : `cybervision.data.store.FrozenSplits.load()` + `load_partition(splits, processed_dir, partition, regime)`.
+- 2 230 233 flux, 11 classes, 54 variables, 8 classes minoritaires, régimes `reduced_{1,5,10}pct` + `full`.
+- PortScan : 1 850 flux uniques seulement (99 % doublons ou identiques à BENIGN) → à discuter dans le rapport.
+- Contraintes effectives : `data/splits/constraints_effective.yaml` (ne pas utiliser configs/constraints.yaml directement en phase 3).
+- L'outil Write convertit les échappements `\uXXXX` en caractères littéraux : écrire les tirets spéciaux via `chr(92)`.
