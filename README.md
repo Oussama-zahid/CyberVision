@@ -1,7 +1,6 @@
 # CyberVision Gen — synthèse de flux d'intrusion minoritaires par WGAN-GP conditionnel
 
-<!-- Remplacer OWNER/REPO après création du dépôt GitHub -->
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/Oussama-zahid/CyberVision/actions/workflows/ci.yml/badge.svg)](https://github.com/Oussama-zahid/CyberVision/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
