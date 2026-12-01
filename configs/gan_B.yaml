@@ -1,0 +1,7 @@
+extends: gan_base.yaml
+variant: B
+description: "A + plausibility penalty from configs/constraints.yaml (denormalised space)."
+
+plausibility:
+  enabled: true
+  weight: 1.0     # placeholder — tuned on VALIDATION in Phase 3, never on test

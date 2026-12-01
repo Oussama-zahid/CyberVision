@@ -1,0 +1,3 @@
+extends: gan_base.yaml
+variant: A
+description: "Baseline conditional WGAN-GP (class embedding concatenated to z and to the critic input)."

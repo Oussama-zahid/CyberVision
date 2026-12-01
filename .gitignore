@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# Data (sources non redistribuées : licence CIC + vie privée)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+# data/splits/ EST versionné (indices + hashes)
+
+# Artefacts lourds
+models/**/*.pt
+models/**/*.ckpt
+runs/
+mlruns/
+lightning_logs/
+outputs/synthetic/**/*.parquet
+outputs/synthetic/**/*.csv
+!outputs/synthetic/README.md
+
+# Frontend
+node_modules/
+web/dist/
+web/.vite/
+
+# Divers
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json

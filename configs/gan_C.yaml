@@ -1,0 +1,16 @@
+extends: gan_B.yaml
+variant: C
+description: "B + reinforced rare-class conditioning: balanced class sampling, projection critic, multi-layer class embedding."
+
+generator:
+  multi_layer_embedding: true
+critic:
+  conditioning: projection    # Miyato & Koyama (2018)
+training:
+  balanced_class_sampling: true
+
+# Optional frozen auxiliary classifier (separate small MLP trained on the reduced train only;
+# NEVER the evaluation classifier). Ablated in Phase 4; disabled by default.
+aux_class_loss:
+  enabled: false
+  weight: 0.0

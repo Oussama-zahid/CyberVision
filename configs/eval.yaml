@@ -1,0 +1,12 @@
+# Evaluation protocol (Phase 4). Test partition = real held-out flows ONLY.
+
+classifiers: [lightgbm, mlp]          # ADR-005 — tree ensemble AND MLP (Fiche 11)
+seeds: [0, 1, 2]                      # >= 3 seeds per condition (course rule)
+regimes: [reduced_1pct, reduced_5pct, reduced_10pct]
+synthetic_ratios: [1.0, 3.0]          # ADR-007 — +100 % and +300 % of each rare class (reduced)
+conditions: [real, real+smote, real+A, real+B, real+C]
+bootstrap_resamples: 1000
+ci_level: 0.95
+primary_metric: f1_macro
+postprocess_variants: [false, true]   # violations reported before AND after post-processing
+near_duplicate_quantile: 0.01         # threshold = quantile of val->train NN distances

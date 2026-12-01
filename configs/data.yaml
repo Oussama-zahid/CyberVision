@@ -1,0 +1,53 @@
+# Data pipeline configuration (Phase 2). Column names are canonical snake_case
+# (lowercase, non-alphanumeric -> "_"), applied right after loading the raw CSVs.
+
+source: engelen2021            # ADR-001 — fallback: cic_generated_labelled_flows
+raw_dir: data/raw
+processed_dir: data/processed
+splits_dir: data/splits
+
+# Removed before anything is written to disk (privacy + no shortcut learning). ADR-001.
+identifier_columns:
+  - flow_id
+  - src_ip
+  - dst_ip
+  - src_port
+  - dst_port
+  - protocol          # kept out of the 64 features; re-evaluated in Phase 2
+  - timestamp         # used ONLY to order the temporal split, never as a feature
+
+benign_label: BENIGN
+
+# ADR-002 — final list confirmed by the post-cleaning counts in results/data_stats.csv.
+excluded_classes:
+  - Heartbleed
+  - Infiltration
+  - "Web Attack - Sql Injection"
+class_groups:
+  WebAttack:
+    - "Web Attack - Brute Force"
+    - "Web Attack - XSS"
+
+split:
+  train_frac: 0.70          # per attack window (label x day), ordered by timestamp
+  val_frac_of_train: 0.15   # temporal tail of the train part
+  window_keys: [label, day]
+  timestamp_column: timestamp
+
+reduced:
+  fractions: [0.01, 0.05, 0.10]
+  minority_classes: []          # empty -> auto: classes below auto_minority_threshold (ADR-003)
+  auto_minority_threshold: 0.01
+  min_rows_per_class: 20
+  seed: 0
+
+scaler:
+  kind: log_minmax              # ADR-004
+  feature_range: [-1.0, 1.0]
+  fit_on: reduced_train
+
+features:
+  max_features: 64
+  min_variance: 1.0e-8
+  max_abs_correlation: 0.98
+  always_keep: []

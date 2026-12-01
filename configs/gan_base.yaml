@@ -1,0 +1,40 @@
+# Shared settings for variants A, B and C. Budget-related keys (iterations, batch,
+# n_critic, optimiser, regime, architectures) live ONLY here so the three variants are
+# compared at identical budget. Variant files may only add their own mechanism.
+
+regime: reduced_5pct
+
+generator:
+  arch: mlp                 # ablation: conv (8x8 matrix) via gan_*_conv overrides
+  latent_dim: 64
+  hidden_dims: [256, 256, 256]
+  class_embedding_dim: 16
+  multi_layer_embedding: false
+
+critic:
+  hidden_dims: [256, 256, 256]
+  conditioning: concat
+  class_embedding_dim: 16
+  normalization: none       # no BatchNorm in a WGAN-GP critic (Gulrajani et al., 2017)
+
+training:
+  iterations: 20000         # generator steps; tuned once on validation, then frozen for A/B/C
+  batch_size: 256
+  n_critic: 5
+  gp_lambda: 10.0
+  lr_generator: 1.0e-4
+  lr_critic: 1.0e-4
+  betas: [0.0, 0.9]         # ADR-009 — values from the WGAN-GP paper
+  amp: true
+  checkpoint_every_minutes: 30
+  seed: 0                   # single generator seed: declared as a limitation
+  balanced_class_sampling: false
+
+plausibility:
+  enabled: false
+  weight: 0.0
+  constraints_path: configs/constraints.yaml
+
+aux_class_loss:
+  enabled: false
+  weight: 0.0
